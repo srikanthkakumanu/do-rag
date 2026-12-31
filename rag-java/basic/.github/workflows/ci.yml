@@ -1,0 +1,30 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '27'
+      - run: ./gradlew build
+      # goldenEval is not run here: it calls the real OpenAI and PostgreSQL services and needs keys.
+      - name: No .env committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then echo ".env is committed"; exit 1; fi
+
+  scripts-and-deploy-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts parse
+        run: bash -n scripts/start.sh && bash -n scripts/stop.sh && bash -n .claude/hooks/block-env.sh && bash -n .claude/hooks/block-pan-prompt.sh
+      - name: Compose file is valid (example values only, no real .env)
+        run: docker compose --env-file .env.example config --quiet
+      - name: Kubernetes manifests match the schema
+        # kubeconform needs no cluster. secret.yaml is git-ignored and is not checked here.
+        run: |
+          docker run --rm -v "$PWD/k8s:/k8s:ro" ghcr.io/yannh/kubeconform:latest \
+            -strict -summary /k8s/configmap.yaml /k8s/deployment.yaml /k8s/service.yaml /k8s/secret.example.yaml

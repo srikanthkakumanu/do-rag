@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: reasoncode-rag
+  ai:
+    openai:
+      # Required. Set in .env, never in this file.
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL}
+      embedding:
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL}
+    vectorstore:
+      pgvector:
+        # Creates the rag_chunks table and the HNSW index on first start.
+        # dimensions must match OPENAI_EMBEDDING_MODEL (1536 for text-embedding-3-small).
+        initialize-schema: true
+        dimensions: 1536
+        # Chunk IDs look like "visa-13-1#0", so they are stored as text, not UUID.
+        id-type: text
+        index-type: hnsw
+        distance-type: cosine-distance
+        table-name: rag_chunks
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:reasoncode_rag}
+    username: ${POSTGRES_USER}
+    # Required. Set in .env, never in this file.
+    password: ${POSTGRES_PASSWORD}
+
+rag:
+  corpus-path: data/corpus
+  retrieval:
+    top-k: 4
+    similarity-threshold: 0.30
+  chunking:
+    max-tokens: 500
+    overlap-tokens: 50
+
+management:
+  endpoints:
+    web:
+      # Only these are exposed. Never expose env, configprops or beans: they can show secrets.
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+logging:
+  level:
+    AUDIT: INFO

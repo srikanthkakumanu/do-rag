@@ -1,0 +1,5 @@
+{
+  "name": "reasoncode-harness",
+  "description": "Commands, skills, agents and hooks for the reasoncode-rag project",
+  "version": "0.1.0"
+}

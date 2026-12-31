@@ -1,0 +1,9 @@
+{"id":"g1","question":"What evidence do I need for Visa 13.1 merchandise not received?","expected_source":"visa-13-1-not-received.md"}
+{"id":"g2","question":"What is Mastercard reason code 4853?","expected_source":"mastercard-4853-cardholder-dispute.md"}
+{"id":"g3","question":"What is the weather in Paris?","expected_refusal":true}
+{"id":"g4","question":"What is the response window for Mastercard 4837 with no cardholder authorization?","expected_source":"mastercard-4837-no-authorization.md"}
+{"id":"g5","question":"Which Discover code applies to a card-not-present fraud dispute?","expected_source":"discover-ua02-fraud.md"}
+{"id":"g6","question":"What must be included when packaging evidence for a dispute?","expected_source":"sop-evidence-packaging.md"}
+{"id":"g7","question":"What does Visa 10.4 say about compelling evidence 3.0?","expected_source":"visa-10-4-fraud-card-absent.md"}
+{"id":"g8","question":"Which American Express code covers goods or services not received?","expected_source":"amex-disputes-c08-f29.md"}
+{"id":"g9","question":"What is the internal submission buffer for representment deadlines?","expected_source":"sop-representment-deadlines-v2.md"}

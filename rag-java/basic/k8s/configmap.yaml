@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reasoncode-rag-config
+  labels:
+    app.kubernetes.io/name: reasoncode-rag
+# Non-secret settings. Fill in the empty values before deploying. The app fails fast at startup if a required value is missing.
+# POSTGRES_HOST must point at a managed PostgreSQL with the pgvector extension available (see README).
+data:
+  SPRING_PROFILES_ACTIVE: container
+  OPENAI_CHAT_MODEL: "gpt-6-luna"
+  OPENAI_EMBEDDING_MODEL: "text-embedding-3-small"
+  POSTGRES_HOST: "host.docker.internal"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "reasoncode_rag"
+  POSTGRES_USER: "postgres"

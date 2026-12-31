@@ -1,0 +1,71 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.4'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.reasoncode'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(27)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencyManagement {
+    imports {
+        mavenBom 'org.springframework.ai:spring-ai-bom:2.0.4'
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-pgvector'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+// Unit and integration tests. Golden eval tests call real OpenAI and PostgreSQL, so they are excluded here.
+tasks.named('test') {
+    useJUnitPlatform {
+        excludeTags 'golden'
+    }
+}
+
+// Golden eval: real OpenAI and PostgreSQL. Keys come from .env only, never from the command line.
+// The file is parsed here and passed to the test JVM as environment variables. Values are never printed.
+def dotEnvValues = [:]
+def dotEnvFile = rootProject.file('.env')
+if (dotEnvFile.exists()) {
+    dotEnvFile.eachLine { line ->
+        def m = (line =~ /^([A-Z_][A-Z0-9_]*)=(.*)$/)
+        if (m.matches()) {
+            dotEnvValues[m.group(1)] = m.group(2)
+        }
+    }
+}
+
+tasks.register('goldenEval', Test) {
+    group = 'verification'
+    description = 'Runs golden questions against the real OpenAI and PostgreSQL services'
+    useJUnitPlatform {
+        includeTags 'golden'
+    }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    shouldRunAfter tasks.named('test')
+    dotEnvValues.each { key, value ->
+        if (value) {
+            environment key, value
+        }
+    }
+}

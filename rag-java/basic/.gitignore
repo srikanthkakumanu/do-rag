@@ -1,0 +1,50 @@
+# Secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+# Key and certificate material
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local Claude Code preferences
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Build output and caches
+build/
+.gradle/
+out/
+bin/
+*.class
+
+# Logs and JVM crash dumps
+*.log
+hs_err_pid*
+
+# Runtime files from scripts/start.sh
+.run/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Editor backups and temporary files
+*.swp
+*~
+
+# OS
+.DS_Store
+._*
+Thumbs.db
+
+# Real Kubernetes secret, created from k8s/secret.example.yaml
+k8s/secret.yaml

@@ -1,0 +1,6 @@
+# Active in Docker and Kubernetes (SPRING_PROFILES_ACTIVE=container).
+# One JSON object per log line, written to stdout.
+logging:
+  structured:
+    format:
+      console: ecs
